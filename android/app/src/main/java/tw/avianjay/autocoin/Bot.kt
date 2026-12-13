@@ -572,9 +572,11 @@ class Bot(
 
     /** 按「直播間蝦幣」的領取，確認有成功。 */
     private fun claim(r: Room, key: String, roomKeys: Set<String>, maxCoins: Double?) {
+        status("直播間｜正在點擊領取｜${key.take(12)}")
         val before = r.coin.coin ?: 0.0
         phone.clearToast()
         r.coin.button?.let { phone.tap(it) }
+        status("直播間｜正在確認領取｜${key.take(12)}")
         var amount: Double? = null
         val deadline = now() + 8000
         while (now() < deadline) {

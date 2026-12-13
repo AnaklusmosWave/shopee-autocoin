@@ -67,7 +67,12 @@ class BotWheelTest {
         assertEquals(0.35, saved.coinTotal, 0.001)
         assertEquals(1, Store(app).roomClaims("主播"))
         assertEquals(1, Store(app).beginOrResumeRoomVisit("主播"))
-        assertTrue(statuses.contains("直播間｜本輪 1 次 共 1 次｜主播"))
+        val clickingStatus = statuses.indexOf("直播間｜正在點擊領取｜主播")
+        val confirmingStatus = statuses.indexOf("直播間｜正在確認領取｜主播")
+        val completedStatus = statuses.indexOf("直播間｜本輪 1 次 共 1 次｜主播")
+        assertTrue(clickingStatus >= 0)
+        assertTrue(confirmingStatus > clickingStatus)
+        assertTrue(completedStatus > confirmingStatus)
     }
 
     @Test
