@@ -139,6 +139,11 @@ class Day(val date: String) {
     }
 }
 
+internal fun nextDay(previous: Day, date: String) = Day(date).apply {
+    pending = previous.pending
+    pendingLastObserved = previous.pending
+}
+
 class Store(ctx: Context) {
     private val prefs = ctx.getSharedPreferences("state", Context.MODE_PRIVATE)
     private val roomRecordPrefs = ctx.getSharedPreferences("room_coin_records", Context.MODE_PRIVATE)
@@ -318,7 +323,11 @@ class Store(ctx: Context) {
             AppLog.w("讀取統計失敗，從頭開始：$e")
             null
         }
-        return if (day != null && day.date == today()) day else Day(today())
+        return when {
+            day == null -> Day(today())
+            day.date == today() -> day
+            else -> nextDay(day, today())
+        }
     }
 
     /** 換日時自動重來。 */
@@ -327,7 +336,7 @@ class Store(ctx: Context) {
         get() {
             if (current.date != today()) {
                 AppLog.i("換日了：${summary()}")
-                current = Day(today())
+                current = nextDay(current, today())
                 save()
             }
             return current
