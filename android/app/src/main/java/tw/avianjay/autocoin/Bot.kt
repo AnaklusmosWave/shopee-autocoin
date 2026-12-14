@@ -316,7 +316,10 @@ class Bot(
     private fun scan(s0: Snap): Map<String, Card> {
         var s = s0
         val cards = LinkedHashMap<String, Card>()
+        var scannedPages = 0
+        var swipes = 0
         for (page in 0..cfg.explorePages) {
+            scannedPages++
             var new = 0
             for (c in readCards(s)) {
                 if (c.key.isEmpty()) continue
@@ -327,9 +330,16 @@ class Bot(
             }
             if (page == cfg.explorePages || (page > 0 && new == 0)) break
             phone.swipe(x(590), y(1900), x(590), y(700), 500)
+            swipes++
             sleep(1200)
             s = phone.snapshot()
         }
+        val coinRooms = cards.values.count { (it.maxCoins ?: 0.0) >= cfg.minRoomCoins }
+        val wheelRooms = cards.values.count { it.lottery }
+        AppLog.i(
+            "掃描摘要：${cards.size} 間直播、符合蝦幣門檻 $coinRooms 間、標記轉盤 $wheelRooms 間；" +
+                "掃描 $scannedPages 頁、下滑 $swipes 次",
+        )
         return cards
     }
 
@@ -347,6 +357,7 @@ class Bot(
         val fresh = cards.values.filter { !day.roomDone(it.key) }
         if (day.canTryWheel(now())) {
             fresh.firstOrNull { it.lottery && !day.flag(it.key) { r -> r.wheel } }?.let {
+                AppLog.i("選房依據：轉盤優先，選擇 ${it.key}（最多 ${it.maxCoins?.let { n -> "%.2f".format(n) } ?: "未知"}）")
                 status("找直播間中｜尋找轉盤")
                 return it to (if (day.coinLimitHit) "wheel" else "coins")
             }
@@ -359,23 +370,43 @@ class Bot(
                 initialWaitMinutes = cfg.roomInitialWaitMinutes,
                 switchSeconds = cfg.roomSwitchSeconds,
             )?.let {
+                val ranked = fresh
+                    .filter { card -> (card.maxCoins ?: 0.0) >= cfg.minRoomCoins }
+                    .map { card ->
+                        val claims = store.roomClaims(card.key)
+                        card to coinRoomEfficiency(
+                            card.maxCoins ?: 0.0,
+                            claims,
+                            cfg.roomInitialWaitMinutes,
+                            cfg.roomSwitchSeconds,
+                        )
+                    }
+                    .sortedByDescending { candidate -> candidate.second }
+                val candidates = ranked.take(3).joinToString("；") { (candidate, efficiency) ->
+                    "${candidate.key}(最高 ${"%.2f".format(candidate.maxCoins)}，共領 ${store.roomTotalClaims(candidate.key)} 次，效率 ${"%.4f".format(efficiency)}/分)"
+                }
                 val rate = coinRoomEfficiency(
                     it.maxCoins ?: 0.0,
                     store.roomClaims(it.key),
                     cfg.roomInitialWaitMinutes,
                     cfg.roomSwitchSeconds,
                 )
-                AppLog.i("選擇 ${it.key}：預估下一筆效率 %.4f 蝦幣/分鐘".format(rate))
+                AppLog.i(
+                    "選房依據：蝦幣效率最高；候選前 ${minOf(3, ranked.size)} 間：$candidates。" +
+                        "選擇 ${it.key}（最高 ${"%.2f".format(it.maxCoins)}，共領 ${store.roomTotalClaims(it.key)} 次，預估 %.4f 蝦幣/分）".format(rate),
+                )
                 status("找直播間中｜尋找直播間蝦幣")
                 return it to "coins"
             }
         }
         if (!day.watchDone) {
             fresh.firstOrNull { !day.flag(it.key) { r -> r.watched } }?.let {
+                AppLog.i("選房依據：沒有可領蝦幣目標，選擇尚未完成觀看任務的 ${it.key}")
                 status("找直播間中｜尋找任務")
                 return it to "watch"
             }
         }
+        AppLog.i("選房結果：沒有可執行目標（掃描 ${cards.size} 間，未完成 ${fresh.size} 間）")
         status("找直播間中｜沒有可執行目標")
         return null to ""
     }
@@ -460,7 +491,16 @@ class Bot(
             if (key.isEmpty()) {
                 AppLog.d("進房：${r.key}｜直播間蝦幣 ${r.coin.coin} ${r.coin.state.ifEmpty { "-" }}｜轉盤 '${r.wheel}'｜紅包雨 ${r.rains.ifEmpty { "-" }}")
                 key = r.key
+                val hadActiveVisit = store.hasActiveRoomVisit(key)
                 store.beginOrResumeRoomVisit(key)
+                val visitClaims = store.roomVisitClaims(key)
+                AppLog.i(
+                    if (hadActiveVisit) {
+                        "進房計數：恢復 ${key} 的本輪次數 $visitClaims"
+                    } else {
+                        "進房計數：${key} 開始新一輪，從 0 次計算"
+                    },
+                )
                 val roomKeys = setOf(key, card?.key.orEmpty()).filter { it.isNotEmpty() }.toSet()
                 var roomStateChanged = false
                 for (roomKey in roomKeys) {
@@ -572,17 +612,26 @@ class Bot(
 
     /** 按「直播間蝦幣」的領取，確認有成功。 */
     private fun claim(r: Room, key: String, roomKeys: Set<String>, maxCoins: Double?) {
+        val button = r.coin.button
+        if (button == null) {
+            AppLog.w("領取結果：無法點擊 $key，畫面沒有領取按鈕")
+            return
+        }
         status("直播間｜正在點擊領取｜${key.take(12)}")
         val before = r.coin.coin ?: 0.0
         phone.clearToast()
-        r.coin.button?.let { phone.tap(it) }
+        phone.tap(button)
         status("直播間｜正在確認領取｜${key.take(12)}")
+        var confirmation = "成功提示"
         var amount: Double? = null
         val deadline = now() + 8000
         while (now() < deadline) {
             val s = phone.snapshot()
             val current = readRoom(s)
-            if (current.key.isNotEmpty() && current.key != key) return
+            if (current.key.isNotEmpty() && current.key != key) {
+                AppLog.w("領取結果：確認期間房間從 $key 切換為 ${current.key}，取消記帳")
+                return
+            }
             val got = current.claimed
             if ("成功" in got) {
                 amount = num(got) ?: before
@@ -590,7 +639,7 @@ class Bot(
             }
             val verdict = checkMessages(s, phone.lastToast())
             if (verdict.isNotEmpty()) {
-                AppLog.i("領取沒成功：${REASONS[verdict] ?: verdict}")
+                AppLog.i("領取結果：未成功，${REASONS[verdict] ?: verdict}")
                 return
             }
             sleep(300)
@@ -599,12 +648,16 @@ class Bot(
             // 沒看到成功提示：倒數已經重新開始的話也算成功
             val s = phone.snapshot()
             val current = readRoom(s)
-            if (current.key.isNotEmpty() && current.key != key) return
+            if (current.key.isNotEmpty() && current.key != key) {
+                AppLog.w("領取結果：逾時確認時房間從 $key 切換為 ${current.key}，取消記帳")
+                return
+            }
             val after = current.coin
             if ((after.seconds ?: 0) > 120) {
                 amount = before
+                confirmation = "倒數重新開始"
             } else {
-                AppLog.w("直播間蝦幣按了沒反應（現在顯示：${after.state.ifEmpty { "不見了" }}）")
+                AppLog.w("領取結果：逾時且未確認成功（目前顯示：${after.state.ifEmpty { "不見了" }}）")
                 capture("claim-unknown", s)
                 return
             }
@@ -618,7 +671,16 @@ class Bot(
         store.save()
         val roomClaims = store.roomClaims(key)
         status(liveCoinStatus(key, store.roomVisitClaims(key)))
-        AppLog.i("✔ 直播間蝦幣 +%.2f｜%s 第 %d 次｜今天 %d 次，共 %.2f".format(amount, key, roomClaims, day.coinClaims, day.coinTotal))
+        AppLog.i(
+            "領取結果：成功 +%.2f（確認方式：%s）｜%s 本輪第 %d 次、今天第 %d 次，共 %.2f".format(
+                amount,
+                confirmation,
+                key,
+                store.roomVisitClaims(key),
+                day.coinClaims,
+                day.coinTotal,
+            ),
+        )
         pendingAmount(phone.snapshot())?.let { store.observePending(it, "live") }
         // 成功提示出來時按鈕常常還停在「領取」；等它換掉再走，免得又按一次
         //（那個位置按下去會打開任務獎勵面板）

@@ -73,6 +73,17 @@ class BotWheelTest {
         assertTrue(clickingStatus >= 0)
         assertTrue(confirmingStatus > clickingStatus)
         assertTrue(completedStatus > confirmingStatus)
+        assertTrue(AppLog.recent().any { "領取結果：成功 +0.35（確認方式：成功提示）" in it })
+    }
+
+    @Test
+    fun resumedRoomVisitIsReportedInTheConsole() {
+        runBot(RoomPhone(), setup = {
+            day.wheelDone = true
+            recordRoomClaim(setOf("主播"), 0.6, visitKey = "主播")
+        })
+
+        assertTrue(AppLog.recent().any { "進房計數：恢復 主播 的本輪次數 1" in it })
     }
 
     @Test
@@ -114,6 +125,10 @@ class BotWheelTest {
         assertTrue(statuses.contains("直播間｜本輪 1 次 共 2 次｜主播"))
         assertTrue(statuses.contains("直播間｜本輪 2 次 共 3 次｜主播"))
         assertTrue(statuses.contains("直播間｜本輪 3 次 共 4 次｜主播"))
+        val console = AppLog.recent()
+        assertTrue(console.any { "掃描摘要：" in it && "1 間直播" in it })
+        assertTrue(console.any { "選房依據：蝦幣效率最高" in it && "主播" in it })
+        assertTrue(console.any { "進房計數：主播 開始新一輪，從 0 次計算" in it })
     }
 
     @Test
@@ -134,6 +149,7 @@ class BotWheelTest {
     ): Store {
         app.getSharedPreferences("room_coin_records", android.content.Context.MODE_PRIVATE)
             .edit().clear().commit()
+        AppLog.init(app)
         val store = Store(app)
         store.day.lastPanel = Long.MAX_VALUE
         store.observePending(0.0)

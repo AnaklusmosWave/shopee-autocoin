@@ -277,6 +277,12 @@ class Store(ctx: Context) {
     }
 
     @Synchronized
+    fun hasActiveRoomVisit(key: String): Boolean {
+        ensureRoomRecordDate()
+        return key.isNotEmpty() && roomRecordPrefs.getString("activeVisitKey", "") == key
+    }
+
+    @Synchronized
     fun roomVisitClaims(key: String): Int {
         ensureRoomRecordDate()
         return storedRoomVisitClaims(key)
