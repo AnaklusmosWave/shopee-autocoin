@@ -7,9 +7,11 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.ResolveInfo
 import android.os.Looper
 import android.os.PowerManager
+import android.view.View
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
+import android.widget.TextView
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -42,6 +44,7 @@ class CoinServiceStopTest {
     @Before
     fun setUp() {
         service = Robolectric.buildService(CoinService::class.java).create().get()
+        Settings(service).badgeVisible = true
         shadowOf(service.getSystemService(PowerManager::class.java)).setIsInteractive(true)
 
         val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(SHOPEE)
@@ -78,6 +81,25 @@ class CoinServiceStopTest {
         assertFalse(service.running)
         assertFalse(service.stopping)
         assertEquals("已停止", service.statusText)
+    }
+
+    @Test
+    fun tripleBadgeTapStopsBotAndHidesBadgeWithoutSwitchingApps() {
+        ReflectionHelpers.callInstanceMethod<Unit>(service, "onServiceConnected")
+        val badge = checkNotNull(ReflectionHelpers.getField<TextView>(service, "badge"))
+
+        repeat(3) { assertTrue(badge.performClick()) }
+
+        val thread = worker()
+        thread?.join(5000)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertFalse(service.running)
+        assertFalse(service.stopping)
+        assertEquals("已停止", service.statusText)
+        assertFalse(Settings(service).badgeVisible)
+        assertEquals(View.INVISIBLE, badge.visibility)
+        assertNull(shadowOf(service as AccessibilityService).nextStartedActivity)
     }
 
     @Test
