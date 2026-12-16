@@ -101,6 +101,21 @@ class BotWheelTest {
     }
 
     @Test
+    fun officialEditorRoomUsesFixedClaimAmountAndMaximum() {
+        val officialName = "蝦小編的店(官方)"
+        val phone = RoomPhone(startOnList = true, cardName = officialName, cardMaxCoins = 0.1)
+        val store = runBot(phone) { day.wheelDone = true }
+
+        assertEquals(listOf("card", "coin"), phone.taps)
+        assertEquals(0.3, store.day.coinTotal, 0.001)
+        assertEquals(0.3, store.day.room("主播").coins, 0.001)
+        assertEquals(1.8, store.roomMaxCoins(officialName) ?: 0.0, 0.001)
+        assertEquals(1.8, store.roomMaxCoins("主播") ?: 0.0, 0.001)
+        assertTrue(AppLog.recent().any { "估算最高 1.80（每次 0.30）" in it })
+        assertTrue(AppLog.recent().any { "領取結果：成功 +0.30" in it })
+    }
+
+    @Test
     fun wheelIgnoresLimitTextInTheLiveChat() {
         val phone = RoomPhone(chat = "達到每日參與上限")
         val store = runBot(phone)
@@ -180,6 +195,7 @@ class BotWheelTest {
         private val chat: String = "",
         private val wheelToast: String = "",
         private val cardName: String = "主播",
+        private val cardMaxCoins: Double = 0.6,
         private val stopAfterFirstClaim: Boolean = true,
         private val riskAfterThirdClaim: Boolean = false,
     ) : Phone {
@@ -197,7 +213,7 @@ class BotWheelTest {
                 Screen.EXPLORE -> listOf(
                     node(0, "live_card_cover_0", end = 4, y = 200, height = 400),
                     node(1, "", "抽獎"),
-                    node(2, "", "最多 0.6"),
+                    node(2, "", "最多 $cardMaxCoins"),
                     node(3, "", cardName, y = 500),
                 )
                 Screen.ROOM -> {
