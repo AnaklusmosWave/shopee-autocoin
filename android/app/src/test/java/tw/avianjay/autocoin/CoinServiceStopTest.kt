@@ -103,6 +103,33 @@ class CoinServiceStopTest {
     }
 
     @Test
+    fun badgeStartsBotAfterThreeSecondCountdown() {
+        ReflectionHelpers.callInstanceMethod<Unit>(service, "onServiceConnected")
+        val badge = checkNotNull(ReflectionHelpers.getField<TextView>(service, "badge"))
+
+        assertTrue(badge.performClick())
+        assertTrue(service.countingDown)
+        assertEquals(3, service.startCountdownSeconds)
+        assertEquals("即將開始(3s)", service.statusText)
+        assertNull(worker())
+
+        shadowOf(Looper.getMainLooper()).idleFor(2, TimeUnit.SECONDS)
+        assertTrue(service.countingDown)
+        assertNull(worker())
+
+        shadowOf(Looper.getMainLooper()).idleFor(2, TimeUnit.SECONDS)
+        val thread = waitForQueuedLaunch()
+        service.stopBot()
+        thread.join(5000)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertFalse(thread.isAlive)
+        assertFalse(service.countingDown)
+        assertEquals("已停止", service.statusText)
+        assertNull(shadowOf(service as AccessibilityService).nextStartedActivity)
+    }
+
+    @Test
     fun repeatedStartWhileStoppingCannotCreateAnotherWorker() {
         service.startBot()
         val thread = waitForQueuedLaunch()

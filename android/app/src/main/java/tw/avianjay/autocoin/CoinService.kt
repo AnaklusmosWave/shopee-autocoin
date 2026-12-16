@@ -240,7 +240,7 @@ class CoinService : AccessibilityService(), Phone {
                 } else if (running || countingDown) {
                     stopBot()
                 } else {
-                    startBot()
+                    startBotWithCountdown()
                 }
             }
         }
