@@ -87,6 +87,20 @@ class BotWheelTest {
     }
 
     @Test
+    fun changedMaximumLogsRoomAndResetClaimPenaltyDuringScan() {
+        runBot(RoomPhone(startOnList = true, cardName = "X變更主播"), setup = {
+            day.wheelDone = true
+            repeat(2) { recordRoomClaim(setOf("X變更主播"), 0.4) }
+        })
+
+        assertTrue(
+            AppLog.recent().any {
+                "領取懲罰次數歸零：X變更主播（最高 X 0.40 → 0.60；本波已領 2 次 → 0 次）" in it
+            },
+        )
+    }
+
+    @Test
     fun wheelIgnoresLimitTextInTheLiveChat() {
         val phone = RoomPhone(chat = "達到每日參與上限")
         val store = runBot(phone)

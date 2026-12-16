@@ -348,7 +348,7 @@ class Bot(
         val day = this.day
         var roomStateChanged = false
         for (card in cards.values) {
-            if (store.observeRoomMax(card.key, card.maxCoins)) {
+            if (observeRoomMax(card.key, card.maxCoins)) {
                 day.room(card.key).done = false
                 roomStateChanged = true
             }
@@ -409,6 +409,21 @@ class Bot(
         AppLog.i("選房結果：沒有可執行目標（掃描 ${cards.size} 間，未完成 ${fresh.size} 間）")
         status("找直播間中｜沒有可執行目標")
         return null to ""
+    }
+
+    private fun observeRoomMax(key: String, maxCoins: Double?): Boolean {
+        val previousMax = store.roomMaxCoins(key)
+        val previousClaims = store.roomClaims(key)
+        val changed = store.observeRoomMax(key, maxCoins)
+        if (changed) {
+            val previousLabel = previousMax?.let { "%.2f".format(it) } ?: "未知"
+            val currentLabel = maxCoins?.let { "%.2f".format(it) } ?: "未知"
+            AppLog.i(
+                "領取懲罰次數歸零：$key（最高 X $previousLabel → $currentLabel；" +
+                    "本波已領 $previousClaims 次 → 0 次）",
+            )
+        }
+        return changed
     }
 
     /** 捲回那張卡片並點進去。 */
@@ -504,7 +519,7 @@ class Bot(
                 val roomKeys = setOf(key, card?.key.orEmpty()).filter { it.isNotEmpty() }.toSet()
                 var roomStateChanged = false
                 for (roomKey in roomKeys) {
-                    if (store.observeRoomMax(roomKey, card?.maxCoins)) {
+                    if (observeRoomMax(roomKey, card?.maxCoins)) {
                         day.room(roomKey).done = false
                         roomStateChanged = true
                     }

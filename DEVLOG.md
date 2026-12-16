@@ -58,3 +58,10 @@
 - `fcc7c46`：修正轉盤結束後離開直播間的流程。
 - `1f4e42b`、`599a80a`：Android 停止／恢復、房間限制及直播間蝦幣等待與判斷相關調整。
 - `dcc64dc`、`d232f4b`、`46b87f2`：待提領／每日增加統計來源與轉盤冷卻、獎勵狀態相關調整。
+
+## 2026-12-16 — 記錄最高 X 變更與懲罰次數歸零
+
+- **涉及檔案**：`android/app/src/main/java/tw/avianjay/autocoin/Bot.kt`、`android/app/src/main/java/tw/avianjay/autocoin/Store.kt`、`android/app/src/test/java/tw/avianjay/autocoin/BotWheelTest.kt`
+- **變更說明**：掃描或進房核對直播間資料時，若已知的最高 X 與新掃描值不同，懲罰次數重設時會在 console 記錄直播間名稱、變更前後最高 X，以及本波已領次數歸零。首次建立最高 X 紀錄不視為變更，不輸出重設訊息。
+- **原因**：讓使用者能確認哪些直播間因獎勵上限變化而重新計算領取等待懲罰，並能看到重設前的次數。
+- **驗證**：`BotWheelTest` 與 `StorePendingTest` 定向測試通過；新增測試涵蓋最高 X 由 0.40 變為 0.60、懲罰次數由 2 歸零的 console 訊息。

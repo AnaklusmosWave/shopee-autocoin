@@ -250,6 +250,12 @@ class Store(ctx: Context) {
     }
 
     @Synchronized
+    fun roomMaxCoins(key: String): Double? {
+        ensureRoomRecordDate()
+        return roomRecords[key]?.maxCoins
+    }
+
+    @Synchronized
     fun roomClaims(key: String): Int {
         ensureRoomRecordDate()
         return roomRecords[key]?.claims ?: 0
