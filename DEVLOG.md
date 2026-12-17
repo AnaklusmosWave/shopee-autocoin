@@ -120,3 +120,10 @@
 ### 版面位置修正
 
 - 版本與 Commit 資訊放在提領統計下方，與提領資訊之間保留間距；統計欄位及 console 區域間距不變。
+
+## 2026-12-17 — Console 改為橫向捲動
+
+- **涉及檔案**：`android/app/src/main/java/tw/avianjay/autocoin/MainActivity.kt`、`android/app/src/test/java/tw/avianjay/autocoin/ConsoleLayoutTest.kt`
+- **變更說明**：Console 文字關閉自動折行，改用水平捲動檢視包住文字區；外層仍保留垂直捲動，原有文字選取及成功訊息上色不變。
+- **原因**：長訊息自動換行後續行沒有日期，改成水平捲動可維持每條原始紀錄的單行顯示。
+- **驗證**：新增版面測試確認文字啟用水平捲動，並置於水平與垂直捲動容器內。

@@ -13,6 +13,7 @@ import android.text.style.ForegroundColorSpan
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Switch
@@ -172,7 +173,12 @@ class MainActivity : Activity() {
         logView = TextView(this).apply {
             typeface = Typeface.MONOSPACE
             textSize = 11f
+            setHorizontallyScrolling(true)
             setTextIsSelectable(true)
+        }
+        val horizontalLogScroll = HorizontalScrollView(this).apply {
+            isFillViewport = true
+            addView(logView)
         }
 
         val root = LinearLayout(this).apply {
@@ -196,7 +202,7 @@ class MainActivity : Activity() {
                     bottomMargin = pad / 2
                 },
             )
-            addView(ScrollView(this@MainActivity).apply { addView(logView) },
+            addView(ScrollView(this@MainActivity).apply { addView(horizontalLogScroll) },
                 LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         }
         setContentView(root)
