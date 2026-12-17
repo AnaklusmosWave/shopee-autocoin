@@ -10,6 +10,7 @@ import android.os.Looper
 import android.text.Spannable
 import android.text.SpannableStringBuilder
 import android.text.style.ForegroundColorSpan
+import android.view.Gravity
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
@@ -46,6 +47,32 @@ internal fun consoleTextWithClaimHighlights(lines: List<String>): SpannableStrin
     return text
 }
 
+internal data class HomeSummarySections(
+    val date: String,
+    val liveCoins: String,
+    val wheel: String,
+    val watch: String,
+    val withdrawals: String,
+    val todayStart: String,
+    val todayGain: String,
+    val pending: String,
+)
+
+internal fun parseHomeSummary(summary: String): HomeSummarySections {
+    val parts = summary.split("｜")
+    require(parts.size == 8) { "Unexpected home summary format: ${parts.size} sections" }
+    return HomeSummarySections(
+        date = parts[0],
+        liveCoins = parts[1],
+        wheel = parts[2],
+        watch = parts[3],
+        withdrawals = parts[4],
+        todayStart = parts[5],
+        todayGain = parts[6],
+        pending = parts[7],
+    )
+}
+
 /** 主畫面：開無障礙設定、開始／停止、自動提領開關、今天的統計和紀錄。 */
 class MainActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
@@ -53,7 +80,10 @@ class MainActivity : Activity() {
     private lateinit var startStop: Button
     private lateinit var badgeVisibility: Button
     private var stopDisplayed = false
-    private lateinit var summary: TextView
+    private lateinit var summaryDate: TextView
+    private lateinit var coinStats: TextView
+    private lateinit var balanceStats: TextView
+    private lateinit var withdrawalStats: TextView
     private lateinit var version: TextView
     private lateinit var logView: TextView
 
@@ -107,9 +137,31 @@ class MainActivity : Activity() {
             isChecked = settings.withdraw
             setOnCheckedChangeListener { _, checked -> settings.withdraw = checked }
         }
-        summary = TextView(this).apply {
+        summaryDate = TextView(this).apply {
             textSize = 13f
+        }
+        coinStats = TextView(this).apply {
+            textSize = 13f
+            gravity = Gravity.CENTER_VERTICAL or Gravity.START
+        }
+        balanceStats = TextView(this).apply {
+            textSize = 13f
+            gravity = Gravity.CENTER_VERTICAL or Gravity.START
+        }
+        withdrawalStats = TextView(this).apply {
+            textSize = 13f
+        }
+        val pairedStats = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(coinStats, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            addView(balanceStats, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        }
+        val summary = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
             setPadding(0, pad / 2, 0, pad / 2)
+            addView(summaryDate)
+            addView(pairedStats)
+            addView(withdrawalStats)
         }
         version = TextView(this).apply {
             textSize = 12f
@@ -130,8 +182,8 @@ class MainActivity : Activity() {
             addView(openSettings)
             addView(controls)
             addView(withdraw)
-            addView(summary)
             addView(version)
+            addView(summary)
             addView(
                 consoleDivider,
                 LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1).apply {
@@ -168,7 +220,11 @@ class MainActivity : Activity() {
             else -> "開始"
         }
         badgeVisibility.text = if (Settings(this).badgeVisible) "隱藏懸浮球" else "顯示懸浮球"
-        summary.text = Store(this).summary().replace("｜", "\n")
+        val stats = parseHomeSummary(Store(this).summary())
+        summaryDate.text = stats.date
+        coinStats.text = listOf(stats.liveCoins, stats.wheel, stats.watch).joinToString("\n")
+        balanceStats.text = listOf(stats.todayStart, stats.todayGain, stats.pending).joinToString("\n")
+        withdrawalStats.text = stats.withdrawals
         version.text = "版本：${BuildConfig.BUILD_TIME}\nCommit：${BuildConfig.BUILD_COMMIT}"
         logView.text = consoleTextWithClaimHighlights(AppLog.recent(150).asReversed())
     }
