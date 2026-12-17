@@ -2,6 +2,11 @@
 
 本文記錄可從 Git 歷史及已確認需求追溯的 Android 版功能、規則與觀察。未能確認的根因不作推測；尚待確認的現象會標為「待查」。
 
+### 2026-12-17 23:54:41 — 調整 console 進出房訊息
+- **涉及檔案**：`android/app/src/main/java/tw/avianjay/autocoin/Bot.kt`、`android/app/src/main/java/tw/avianjay/autocoin/MainActivity.kt`、相關測試
+- **變更說明**：前景等待訊息從「前景是」至行尾改為橘色；進出房訊息補上「直播間」與左右箭頭，目的顯示為「轉盤／直播間蝦幣／觀看任務」，僅箭頭及目的標籤以 `#009100` 顯示。新增 console 色彩、前景提示與進出房文字測試。
+- **驗證結果**：`ConsoleColorTest`、`BotForegroundTest`、`BotWheelTest` 與 `:app:assembleDebug` 通過。
+
 ## 直播間探索與蝦幣領取
 
 - 掃描「看更多」直播卡片時，以直播間識別值去重，最多掃描 `explorePages + 1` 頁；連續頁沒有新卡片時提早結束。候選房依轉盤優先、蝦幣效率及觀看任務等條件挑選。

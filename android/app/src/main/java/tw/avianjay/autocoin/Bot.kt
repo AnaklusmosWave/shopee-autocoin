@@ -29,6 +29,13 @@ interface Phone {
 class StopBot(msg: String) : Exception(msg)
 class AppInBackground : Exception()
 
+internal fun roomPurposeLabel(purpose: String): String = when (purpose) {
+    "wheel" -> "轉盤"
+    "coins" -> "直播間蝦幣"
+    "watch" -> "觀看任務"
+    else -> purpose
+}
+
 // App 內的提示文字（取自 APK 的 zh-rTW 字串）
 private val MSG_RISK = listOf("不符合領取此獎勵資格", "偵測到風險活動", "您已達多裝置使用上限", "已達裝置數限制")
 private val MSG_DAILY_LIMIT = listOf("已超過今天領取的次數限制", "您已達領取上限")
@@ -496,7 +503,7 @@ class Bot(
             return null to ""
         }
         val badge = cardEntryBadge(card)
-        AppLog.i("→ 進入 ${card.key}（$badge，${card.viewers} 人在看）目的：$purpose")
+        AppLog.i("→ 進入直播間 ${card.key}（$badge，${card.viewers} 人在看）目的：[${roomPurposeLabel(purpose)}]")
         if (enter(card) == null) return null to ""
         return card to purpose
     }
@@ -1112,7 +1119,10 @@ class Bot(
         }
         store.save()
         val claims = keys.maxOfOrNull { store.roomClaims(it) } ?: 0
-        AppLog.i("離開 ${keys.sorted().joinToString("／").ifEmpty { "?" }}：${REASONS[reason] ?: reason}（這間領了 $claims 次）")
+        AppLog.i(
+            "← 離開直播間 ${keys.sorted().joinToString("／").ifEmpty { "?" }}：" +
+                "${REASONS[reason] ?: reason}（這間領了 $claims 次）目的：[${roomPurposeLabel(purpose)}]",
+        )
         if (reason != "switched") leave()
     }
 

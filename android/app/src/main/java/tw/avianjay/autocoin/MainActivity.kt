@@ -20,6 +20,7 @@ import android.widget.Switch
 import android.widget.TextView
 
 private val CONSOLE_LEVEL_PREFIX = Regex("""^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) ([IWE]) """)
+private val CONSOLE_ENTRY_LEAVE_PREFIX = Regex("""[←→] (進入直播間|離開直播間)""")
 
 internal fun consoleTextWithClaimHighlights(lines: List<String>): SpannableStringBuilder {
     val text = SpannableStringBuilder()
@@ -40,6 +41,34 @@ internal fun consoleTextWithClaimHighlights(lines: List<String>): SpannableStrin
                     ForegroundColorSpan(Color.rgb(0, 187, 0)),
                     lineStart + displayLine.indexOf("領取結果", messageStart),
                     lineStart + confirmationEnd + 1,
+                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
+                )
+            }
+        }
+        val foregroundStart = displayLine.indexOf("前景是")
+        if (foregroundStart >= 0) {
+            text.setSpan(
+                ForegroundColorSpan(Color.rgb(255, 128, 0)),
+                lineStart + foregroundStart,
+                lineStart + displayLine.length,
+                Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
+            )
+        }
+        val entryLeave = CONSOLE_ENTRY_LEAVE_PREFIX.find(displayLine)
+        if (entryLeave != null) {
+            text.setSpan(
+                ForegroundColorSpan(Color.rgb(0, 145, 0)),
+                lineStart + entryLeave.range.first,
+                lineStart + entryLeave.range.last + 1,
+                Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
+            )
+            val purposeStart = displayLine.indexOf("目的：[")
+            val purposeEnd = if (purposeStart >= 0) displayLine.indexOf("]", purposeStart) else -1
+            if (purposeEnd >= 0) {
+                text.setSpan(
+                    ForegroundColorSpan(Color.rgb(0, 145, 0)),
+                    lineStart + purposeStart,
+                    lineStart + purposeEnd + 1,
                     Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
                 )
             }
