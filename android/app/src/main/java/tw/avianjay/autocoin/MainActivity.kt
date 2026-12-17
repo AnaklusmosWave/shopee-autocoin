@@ -17,21 +17,26 @@ import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
 
+private val CONSOLE_LEVEL_PREFIX = Regex("""^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) ([IWE]) """)
+
 internal fun consoleTextWithClaimHighlights(lines: List<String>): SpannableStringBuilder {
     val text = SpannableStringBuilder()
     lines.forEachIndexed { index, line ->
         if (index > 0) text.append("\n")
         val lineStart = text.length
-        text.append(line)
-        val levelMarker = line.indexOf(" I ")
-        val messageStart = levelMarker + 3
-        if (levelMarker >= 0 && line.startsWith("領取結果：成功", messageStart)) {
-            val confirmationStart = line.indexOf("（確認方式：", messageStart)
-            val confirmationEnd = line.indexOf("）", confirmationStart)
+        val prefix = CONSOLE_LEVEL_PREFIX.find(line)
+        val displayLine = if (prefix == null) line else {
+            line.replaceRange(prefix.range, "${prefix.groupValues[1]} ")
+        }
+        text.append(displayLine)
+        val messageStart = displayLine.indexOf("領取結果：成功")
+        if (prefix?.groupValues?.get(2) == "I" && messageStart >= 0) {
+            val confirmationStart = displayLine.indexOf("（確認方式：", messageStart)
+            val confirmationEnd = displayLine.indexOf("）", confirmationStart)
             if (confirmationStart >= 0 && confirmationEnd >= 0) {
                 text.setSpan(
                     ForegroundColorSpan(Color.rgb(0, 187, 0)),
-                    lineStart + messageStart,
+                    lineStart + displayLine.indexOf("領取結果", messageStart),
                     lineStart + confirmationEnd + 1,
                     Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
                 )
