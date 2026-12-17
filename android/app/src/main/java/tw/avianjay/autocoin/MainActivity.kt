@@ -48,6 +48,25 @@ internal fun consoleTextWithClaimHighlights(lines: List<String>): SpannableStrin
     return text
 }
 
+internal fun updateConsoleText(
+    logView: TextView,
+    horizontalScroll: HorizontalScrollView,
+    verticalScroll: ScrollView,
+    lines: List<String>,
+): Boolean {
+    val updatedText = consoleTextWithClaimHighlights(lines)
+    if (logView.text.toString() == updatedText.toString()) return false
+
+    val scrollX = horizontalScroll.scrollX
+    val scrollY = verticalScroll.scrollY
+    logView.text = updatedText
+    logView.post {
+        horizontalScroll.scrollTo(scrollX, 0)
+        verticalScroll.scrollTo(0, scrollY)
+    }
+    return true
+}
+
 internal data class HomeSummarySections(
     val date: String,
     val liveCoins: String,
@@ -87,6 +106,8 @@ class MainActivity : Activity() {
     private lateinit var withdrawalStats: TextView
     private lateinit var version: TextView
     private lateinit var logView: TextView
+    private lateinit var horizontalLogScroll: HorizontalScrollView
+    private lateinit var verticalLogScroll: ScrollView
 
     private val tick = object : Runnable {
         override fun run() {
@@ -176,9 +197,12 @@ class MainActivity : Activity() {
             setHorizontallyScrolling(true)
             setTextIsSelectable(true)
         }
-        val horizontalLogScroll = HorizontalScrollView(this).apply {
+        horizontalLogScroll = HorizontalScrollView(this).apply {
             isFillViewport = true
             addView(logView)
+        }
+        verticalLogScroll = ScrollView(this).apply {
+            addView(horizontalLogScroll)
         }
 
         val root = LinearLayout(this).apply {
@@ -202,8 +226,10 @@ class MainActivity : Activity() {
                     bottomMargin = pad / 2
                 },
             )
-            addView(ScrollView(this@MainActivity).apply { addView(horizontalLogScroll) },
-                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+            addView(
+                verticalLogScroll,
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f),
+            )
         }
         setContentView(root)
     }
@@ -237,6 +263,11 @@ class MainActivity : Activity() {
         balanceStats.text = listOf(stats.todayStart, stats.todayGain, stats.pending).joinToString("\n")
         withdrawalStats.text = stats.withdrawals
         version.text = "版本：${BuildConfig.BUILD_TIME}\nCommit：${BuildConfig.BUILD_COMMIT}"
-        logView.text = consoleTextWithClaimHighlights(AppLog.recent(150).asReversed())
+        updateConsoleText(
+            logView,
+            horizontalLogScroll,
+            verticalLogScroll,
+            AppLog.recent(150).asReversed(),
+        )
     }
 }
