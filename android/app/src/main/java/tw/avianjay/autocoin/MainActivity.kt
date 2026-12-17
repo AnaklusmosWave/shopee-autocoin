@@ -26,12 +26,16 @@ internal fun consoleTextWithClaimHighlights(lines: List<String>): SpannableStrin
         val levelMarker = line.indexOf(" I ")
         val messageStart = levelMarker + 3
         if (levelMarker >= 0 && line.startsWith("領取結果：成功", messageStart)) {
-            text.setSpan(
-                ForegroundColorSpan(Color.rgb(0, 145, 0)),
-                lineStart + levelMarker + 1,
-                lineStart + line.length,
-                Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
-            )
+            val confirmationStart = line.indexOf("（確認方式：", messageStart)
+            val confirmationEnd = line.indexOf("）", confirmationStart)
+            if (confirmationStart >= 0 && confirmationEnd >= 0) {
+                text.setSpan(
+                    ForegroundColorSpan(Color.rgb(0, 187, 0)),
+                    lineStart + messageStart,
+                    lineStart + confirmationEnd + 1,
+                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
+                )
+            }
         }
     }
     return text

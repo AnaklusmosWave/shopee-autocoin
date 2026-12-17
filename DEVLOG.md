@@ -92,6 +92,13 @@
 ## 2026-12-17 — Console 成功領取訊息標綠
 
 - **涉及檔案**：`android/app/src/main/java/tw/avianjay/autocoin/MainActivity.kt`、`android/app/src/test/java/tw/avianjay/autocoin/ConsoleColorTest.kt`
-- **變更說明**：App 內 console 中，資訊層級且以「領取結果：成功」開頭的直播間蝦幣成功訊息，從 `I` 字元（含）至該行結尾套用 `#00EC00`；其他訊息及紀錄文字不變。
+- **變更說明**：App 內 console 中，資訊層級且以「領取結果：成功」開頭的直播間蝦幣成功訊息，從「領取結果」至「（確認方式：...）」結尾套用顏色；其他訊息及紀錄文字不變。初始顏色為 `#00EC00`。
 - **原因**：讓成功領取訊息在 console 更容易辨識。
 - **驗證**：新增測試檢查顏色、起訖位置，並確認一般訊息與警告層級不套色。
+
+## 2026-12-17 — 縮小成功領取訊息上色範圍
+
+- **涉及檔案**：`android/app/src/main/java/tw/avianjay/autocoin/MainActivity.kt`、`android/app/src/test/java/tw/avianjay/autocoin/ConsoleColorTest.kt`
+- **變更說明**：保留使用者調整的 `rgb(0, 187, 0)`；上色範圍改為從「領取結果」開始，至全形右括號 `）`（確認方式內容結尾）為止，不再包含前面的時間／`I` 或後方房間統計。
+- **原因**：只突出領取成功及確認方式，降低整行綠色造成的干擾。
+- **驗證**：測試檢查精確起訖範圍、顏色，以及缺少確認方式時不套色。

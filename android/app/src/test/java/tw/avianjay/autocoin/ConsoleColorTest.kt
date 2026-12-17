@@ -13,17 +13,27 @@ import org.robolectric.annotation.Config
 @Config(sdk = [36])
 class ConsoleColorTest {
     @Test
-    fun successfulLiveCoinClaimColorsFromInfoLevelToLineEnd() {
-        val success = "2026-12-17 00:58:00 I 領取結果：成功 +0.35｜主播 本輪第 1 次"
+    fun successfulLiveCoinClaimColorsThroughConfirmationMethod() {
+        val success = "2026-12-17 00:58:00 I 領取結果：成功 +0.35（確認方式：成功提示）｜主播 本輪第 1 次"
         val other = "2026-12-17 00:58:01 I 領取結果：未成功｜主播"
         val rendered = consoleTextWithClaimHighlights(listOf(success, other))
 
         assertEquals("$success\n$other", rendered.toString())
         val span = rendered.getSpans(0, rendered.length, ForegroundColorSpan::class.java).single()
-        val marker = success.indexOf(" I ") + 1
-        assertEquals(Color.rgb(0, 236, 0), span.foregroundColor)
-        assertEquals(marker, rendered.getSpanStart(span))
-        assertEquals(success.length, rendered.getSpanEnd(span))
+        val messageStart = success.indexOf("領取結果")
+        val confirmationEnd = success.indexOf("）", success.indexOf("（確認方式：")) + 1
+        assertEquals(Color.rgb(0, 187, 0), span.foregroundColor)
+        assertEquals(messageStart, rendered.getSpanStart(span))
+        assertEquals(confirmationEnd, rendered.getSpanEnd(span))
+    }
+
+    @Test
+    fun successfulClaimWithoutConfirmationMethodRemainsUncolored() {
+        val rendered = consoleTextWithClaimHighlights(
+            listOf("2026-12-17 00:58:00 I 領取結果：成功 +0.35"),
+        )
+
+        assertTrue(rendered.getSpans(0, rendered.length, ForegroundColorSpan::class.java).isEmpty())
     }
 
     @Test
