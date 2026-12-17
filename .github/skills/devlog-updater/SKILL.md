@@ -14,6 +14,6 @@ description: 在 shopee-autocoin 專案中修改、新增或刪除任何程式�
 5. 若本次只是純提問或查閱資料、沒有修改任何檔案，則不要寫入 `DEVLOG.md`。
 
 ## 紀錄格式範例
-### YYYY-MM-DD — 簡短變更標題
+### YYYY-MM-DD HH:mm:ss — 簡短變更標題
 - **涉及檔案**：`src/...`、`.github/workflows/nightly.yml`
 - **變更說明**：調整重試次數與逾時設定，降低網路短暫波動導致的失敗。

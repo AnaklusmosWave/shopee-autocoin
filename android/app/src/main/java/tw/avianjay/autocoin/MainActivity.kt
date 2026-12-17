@@ -182,8 +182,13 @@ class MainActivity : Activity() {
             addView(openSettings)
             addView(controls)
             addView(withdraw)
-            addView(version)
             addView(summary)
+            addView(version, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply {
+                topMargin = pad / 2
+            })
             addView(
                 consoleDivider,
                 LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1).apply {
