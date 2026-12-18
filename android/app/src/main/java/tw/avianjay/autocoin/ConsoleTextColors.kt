@@ -16,7 +16,7 @@ internal object ConsoleTextColors {
     val wheelStatus = Color.rgb(2, 200, 116)
 
     // 「轉盤限粉絲」。
-    val wheelFollowRequired = Color.rgb(255, 211, 6)
+    val wheelFollowRequired = Color.rgb(234, 193, 0)
 
     // 「轉盤今天的次數用完了」及「沒有可領蝦幣目標」。
     val attentionWarning = Color.rgb(247, 80, 0)
@@ -28,11 +28,11 @@ internal object ConsoleTextColors {
     val startMessage = Color.rgb(0, 227, 227)
 
     // 「已停止」訊息。
-    val stoppedMessage = Color.rgb(174, 0, 0)
+    val stoppedMessage = Color.rgb(206, 0, 0)
 
     // 「選房依據」。
     val selectionReason = Color.rgb(0, 114, 227)
 
     // 「轉盤優先」與「蝦幣效率最高」。
-    val selectionStrategy = Color.rgb(40, 148, 255)
+    val selectionStrategy = Color.rgb(70, 163, 255)
 }
