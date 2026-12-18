@@ -34,7 +34,7 @@ class AppLogConsoleTest {
     }
 
     @Test
-    fun consoleAddsDividerBetweenDatesAndLimitsReturnedEntries() {
+    fun consoleAddsDividerBetweenDatesAndReturnsAllEntries() {
         val entries = listOf(
             ConsoleLogEntry(LocalDate.of(2026, 11, 24), "older"),
             ConsoleLogEntry(LocalDate.of(2026, 11, 25), "newer"),
@@ -42,9 +42,17 @@ class AppLogConsoleTest {
 
         assertEquals(
             listOf("older", "--------------------", "newer"),
-            renderConsoleLines(entries, 2),
+            renderConsoleLines(entries),
         )
-        assertEquals(listOf("newer"), renderConsoleLines(entries, 1))
+    }
+
+    @Test
+    fun consoleDoesNotTruncateEntriesAbovePreviousLimit() {
+        val entries = (1..200).map {
+            ConsoleLogEntry(LocalDate.of(2026, 11, 25), "entry $it")
+        }
+
+        assertEquals(entries.map { it.line }, renderConsoleLines(entries))
     }
 
     @Test

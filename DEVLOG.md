@@ -2,6 +2,11 @@
 
 本文記錄可從 Git 歷史及已確認需求追溯的 Android 版功能、規則與觀察。未能確認的根因不作推測；尚待確認的現象會標為「待查」。
 
+### 2026-12-18 23:21:18 — 顯示保留日期內的全部 console 訊息
+- **涉及檔案**：`android/app/src/main/java/tw/avianjay/autocoin/AppLog.kt`、`android/app/src/main/java/tw/avianjay/autocoin/MainActivity.kt`、`android/app/src/test/java/tw/avianjay/autocoin/AppLogConsoleTest.kt`
+- **變更說明**：移除 console 最近 150 筆的顯示上限，讓三個 03:00 日界線日期保留範圍內的訊息全部顯示；既有日期保留規則不變。新增超過原上限仍完整顯示的測試。
+- **驗證結果**：新增的 console 全量輸出測試與 Debug APK 建置通過；完整 `AppLogConsoleTest` 執行時，既有的 `truncatedConsoleEntryDoesNotEraseHistoryOrBreakLaterAppends` 測試因損壞資料 fixture 失敗，與本次顯示筆數修改無關。
+
 ### 2026-12-18 22:50:11 — 精簡進出房目的文字
 - **涉及檔案**：`android/app/src/main/java/tw/avianjay/autocoin/Bot.kt`、`android/app/src/main/java/tw/avianjay/autocoin/MainActivity.kt`、相關測試
 - **變更說明**：進入直播間訊息的目的標籤移除方括號，離開直播間訊息不再顯示目的；同步調整目的文字上色範圍與訊息測試。

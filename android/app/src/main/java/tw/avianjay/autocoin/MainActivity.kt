@@ -295,7 +295,7 @@ class MainActivity : Activity() {
             logView,
             horizontalLogScroll,
             verticalLogScroll,
-            AppLog.recent(150).asReversed(),
+            AppLog.recent().asReversed(),
         )
     }
 }

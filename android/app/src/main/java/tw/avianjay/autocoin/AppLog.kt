@@ -24,11 +24,10 @@ internal fun retainConsoleEntries(
     return entries.filter { !it.date.isBefore(firstAllowedDate) && !it.date.isAfter(today) }
 }
 
-internal fun renderConsoleLines(entries: List<ConsoleLogEntry>, limit: Int): List<String> {
-    val selected = entries.takeLast(limit.coerceAtLeast(0))
+internal fun renderConsoleLines(entries: List<ConsoleLogEntry>): List<String> {
     val rendered = mutableListOf<String>()
     var previousDate: LocalDate? = null
-    for (entry in selected) {
+    for (entry in entries) {
         if (previousDate != null && previousDate != entry.date) {
             rendered.add("--------------------")
         }
@@ -80,9 +79,9 @@ object AppLog {
     }
 
     @Synchronized
-    fun recent(n: Int = 200): List<String> {
+    fun recent(): List<String> {
         prepareConsole(LocalDateTime.now())
-        return renderConsoleLines(lines.toList(), n)
+        return renderConsoleLines(lines.toList())
     }
 
     private fun prepareConsole(now: LocalDateTime) {
