@@ -2,6 +2,11 @@
 
 本文記錄可從 Git 歷史及已確認需求追溯的 Android 版功能、規則與觀察。未能確認的根因不作推測；尚待確認的現象會標為「待查」。
 
+### 2026-12-19 00:50:36 — 擴充 console 訊息上色
+- **涉及檔案**：`android/app/src/main/java/tw/avianjay/autocoin/ConsoleTextColors.kt`、`android/app/src/main/java/tw/avianjay/autocoin/MainActivity.kt`、`android/app/src/test/java/tw/avianjay/autocoin/ConsoleColorTest.kt`
+- **變更說明**：集中補充 console 顏色常數及其對應訊息註解，並為進房計數、轉盤各狀態、開始／停止及選房依據相關指定片段套用個別顏色；保留既有成功領取、前景提示與進出房上色。
+- **驗證結果**：`ConsoleColorTest` 與 `:app:assembleDebug` 通過。
+
 ## 直播間探索與蝦幣領取
 
 - 掃描「看更多」直播卡片時，以直播間識別值去重，最多掃描 `explorePages + 1` 頁；連續頁沒有新卡片時提早結束。候選房依轉盤優先、蝦幣效率及觀看任務等條件挑選。

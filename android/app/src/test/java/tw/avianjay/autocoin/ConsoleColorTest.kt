@@ -97,18 +97,53 @@ class ConsoleColorTest {
         assertSpanRange(rendered, greenSpans, displayedExit, "← 離開直播間")
     }
 
+    @Test
+    fun operationalMessagesUseConfiguredColorsForRequestedFragments() {
+        val linesAndHighlights = listOf(
+            Triple("2026-12-19 00:00:00 I 進房計數：阿明 開始新一輪，從 0 次計算", "進房計數", Color.rgb(0, 145, 0)),
+            Triple("2026-12-19 00:00:01 I 轉盤成功 +0.01｜阿明直播｜今天還能轉 9 次", "轉盤成功", Color.rgb(2, 200, 116)),
+            Triple("2026-12-19 00:00:01 I 轉盤成功 +0.01｜阿明直播｜今天還能轉 9 次", "+0.01", Color.rgb(0, 187, 0)),
+            Triple("2026-12-19 00:00:01 I 轉盤成功 +0.01｜阿明直播｜今天還能轉 9 次", "今天還能轉 9 次", Color.rgb(2, 200, 116)),
+            Triple("2026-12-19 00:00:02 I 轉盤完成，冷卻 10 分鐘後再尋找", "轉盤完成", Color.rgb(2, 200, 116)),
+            Triple("2026-12-19 00:00:02 I 轉盤完成，冷卻 10 分鐘後再尋找", "冷卻 10 分鐘", Color.rgb(2, 200, 116)),
+            Triple("2026-12-19 00:00:03 I 轉盤限粉絲，關注 阿明直播", "轉盤限粉絲", Color.rgb(255, 211, 6)),
+            Triple("2026-12-19 00:00:04 I 轉盤今天的次數用完了", "轉盤今天的次數用完了", Color.rgb(247, 80, 0)),
+            Triple("2026-12-19 00:00:05 I 轉盤沒有結果（可能還沒開始或已結束）", "轉盤沒有結果", Color.rgb(247, 80, 0)),
+            Triple("2026-12-19 00:00:06 I 開始：2026-12-19 00:00:06", "開始", Color.rgb(0, 227, 227)),
+            Triple("2026-12-19 00:00:07 I 已停止：2026-12-19 00:00:07", "已停止", Color.rgb(174, 0, 0)),
+            Triple("2026-12-19 00:00:08 I 選房依據：轉盤優先，選擇 阿明直播", "選房依據", Color.rgb(0, 114, 227)),
+            Triple("2026-12-19 00:00:08 I 選房依據：轉盤優先，選擇 阿明直播", "轉盤優先", Color.rgb(40, 148, 255)),
+            Triple("2026-12-19 00:00:09 I 選房依據：蝦幣效率最高；選擇 阿明直播", "蝦幣效率最高", Color.rgb(40, 148, 255)),
+            Triple("2026-12-19 00:00:10 I 選房依據：沒有可領蝦幣目標，選擇尚未完成觀看任務的 阿明直播", "選房依據", Color.rgb(0, 114, 227)),
+            Triple("2026-12-19 00:00:10 I 選房依據：沒有可領蝦幣目標，選擇尚未完成觀看任務的 阿明直播", "沒有可領蝦幣目標", Color.rgb(247, 80, 0)),
+        )
+        val rendered = consoleTextWithClaimHighlights(linesAndHighlights.map { it.first })
+        val spans = rendered.getSpans(0, rendered.length, ForegroundColorSpan::class.java).toList()
+
+        for ((line, fragment, color) in linesAndHighlights) {
+            assertSpanRange(
+                rendered,
+                spans.filter { it.foregroundColor == color },
+                line.replaceFirst(" I ", " "),
+                fragment,
+            )
+        }
+    }
+
     private fun assertSpanRange(
         rendered: Spanned,
         spans: List<ForegroundColorSpan>,
         line: String,
         value: String,
     ) {
-        val span = spans.single {
-            rendered.subSequence(rendered.getSpanStart(it), rendered.getSpanEnd(it)).toString() == value
-        }
         val lineStart = rendered.indexOf(line)
         val valueStart = line.indexOf(value)
-        assertEquals(lineStart + valueStart, rendered.getSpanStart(span))
-        assertEquals(lineStart + valueStart + value.length, rendered.getSpanEnd(span))
+        val expectedStart = lineStart + valueStart
+        val expectedEnd = expectedStart + value.length
+        assertTrue(
+            spans.any {
+                rendered.getSpanStart(it) == expectedStart && rendered.getSpanEnd(it) == expectedEnd
+            },
+        )
     }
 }
