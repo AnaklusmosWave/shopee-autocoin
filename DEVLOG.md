@@ -2,31 +2,6 @@
 
 本文記錄可從 Git 歷史及已確認需求追溯的 Android 版功能、規則與觀察。未能確認的根因不作推測；尚待確認的現象會標為「待查」。
 
-### 2026-12-19 00:34:53 — 集中管理 console 文字顏色
-- **涉及檔案**：`android/app/src/main/java/tw/avianjay/autocoin/ConsoleTextColors.kt`、`android/app/src/main/java/tw/avianjay/autocoin/MainActivity.kt`
-- **變更說明**：新增 console 文字顏色設定檔，集中管理成功領取、前景警告及進出房訊息顏色；console 渲染器改由此設定讀取，便於後續調整。
-- **驗證結果**：`ConsoleColorTest` 與 `:app:assembleDebug` 通過。
-
-### 2026-12-18 23:54:51 — 調整轉盤成功訊息
-- **涉及檔案**：`android/app/src/main/java/tw/avianjay/autocoin/Bot.kt`、`android/app/src/test/java/tw/avianjay/autocoin/BotWheelTest.kt`
-- **變更說明**：轉盤獎勵成功訊息改以「轉盤成功」開頭，移除打勾符號；獎勵數量、直播主與剩餘次數格式不變。
-- **驗證結果**：`BotWheelTest` 與 `:app:assembleDebug` 通過。
-
-### 2026-12-18 23:21:18 — 顯示保留日期內的全部 console 訊息
-- **涉及檔案**：`android/app/src/main/java/tw/avianjay/autocoin/AppLog.kt`、`android/app/src/main/java/tw/avianjay/autocoin/MainActivity.kt`、`android/app/src/test/java/tw/avianjay/autocoin/AppLogConsoleTest.kt`
-- **變更說明**：移除 console 最近 150 筆的顯示上限，讓三個 03:00 日界線日期保留範圍內的訊息全部顯示；既有日期保留規則不變。新增超過原上限仍完整顯示的測試。
-- **驗證結果**：新增的 console 全量輸出測試與 Debug APK 建置通過；完整 `AppLogConsoleTest` 執行時，既有的 `truncatedConsoleEntryDoesNotEraseHistoryOrBreakLaterAppends` 測試因損壞資料 fixture 失敗，與本次顯示筆數修改無關。
-
-### 2026-12-18 22:50:11 — 精簡進出房目的文字
-- **涉及檔案**：`android/app/src/main/java/tw/avianjay/autocoin/Bot.kt`、`android/app/src/main/java/tw/avianjay/autocoin/MainActivity.kt`、相關測試
-- **變更說明**：進入直播間訊息的目的標籤移除方括號，離開直播間訊息不再顯示目的；同步調整目的文字上色範圍與訊息測試。
-- **驗證結果**：`ConsoleColorTest`、`BotWheelTest` 與 `:app:assembleDebug` 通過。
-
-### 2026-12-17 23:54:41 — 調整 console 進出房訊息
-- **涉及檔案**：`android/app/src/main/java/tw/avianjay/autocoin/Bot.kt`、`android/app/src/main/java/tw/avianjay/autocoin/MainActivity.kt`、相關測試
-- **變更說明**：前景等待訊息從「前景是」至行尾改為橘色；進出房訊息補上「直播間」與左右箭頭，目的顯示為「轉盤／直播間蝦幣／觀看任務」，僅箭頭及目的標籤以 `#009100` 顯示。新增 console 色彩、前景提示與進出房文字測試。
-- **驗證結果**：`ConsoleColorTest`、`BotForegroundTest`、`BotWheelTest` 與 `:app:assembleDebug` 通過。
-
 ## 直播間探索與蝦幣領取
 
 - 掃描「看更多」直播卡片時，以直播間識別值去重，最多掃描 `explorePages + 1` 頁；連續頁沒有新卡片時提早結束。候選房依轉盤優先、蝦幣效率及觀看任務等條件挑選。
@@ -86,12 +61,24 @@
 
 ---
 
+### 版面位置修正
+
+- 版本與 Commit 資訊放在提領統計下方，與提領資訊之間保留間距；統計欄位及 console 區域間距不變。
+
+## 依日期排序的開發紀錄
+
 ## 2026-12-16 — 記錄最高 X 變更與懲罰次數歸零
 
 - **涉及檔案**：`android/app/src/main/java/tw/avianjay/autocoin/Bot.kt`、`android/app/src/main/java/tw/avianjay/autocoin/Store.kt`、`android/app/src/test/java/tw/avianjay/autocoin/BotWheelTest.kt`
 - **變更說明**：掃描或進房核對直播間資料時，若已知的最高 X 與新掃描值不同，懲罰次數重設時會在 console 記錄直播間名稱、變更前後最高 X，以及本波已領次數歸零。首次建立最高 X 紀錄不視為變更，不輸出重設訊息。
 - **原因**：讓使用者能確認哪些直播間因獎勵上限變化而重新計算領取等待懲罰，並能看到重設前的次數。
 - **驗證**：`BotWheelTest` 與 `StorePendingTest` 定向測試通過；新增測試涵蓋最高 X 由 0.40 變為 0.60、懲罰次數由 2 歸零的 console 訊息。
+
+## 2026-12-17 23:54:41 — 調整 console 進出房訊息
+
+- **涉及檔案**：`android/app/src/main/java/tw/avianjay/autocoin/Bot.kt`、`android/app/src/main/java/tw/avianjay/autocoin/MainActivity.kt`、相關測試
+- **變更說明**：前景等待訊息從「前景是」至行尾改為橘色；進出房訊息補上「直播間」與左右箭頭，目的顯示為「轉盤／直播間蝦幣／觀看任務」，僅箭頭及目的標籤以 `#009100` 顯示。新增 console 色彩、前景提示與進出房文字測試。
+- **驗證結果**：`ConsoleColorTest`、`BotForegroundTest`、`BotWheelTest` 與 `:app:assembleDebug` 通過。
 
 ## 2026-12-17 — 懸浮條啟動加入 3 秒倒數
 
@@ -142,10 +129,6 @@
 - **原因**：讓每日餘額摘要與各來源蝦幣統計並排顯示，減少首頁垂直佔用。
 - **驗證**：新增統計摘要欄位解析測試，確認左右欄位映射正確。
 
-### 版面位置修正
-
-- 版本與 Commit 資訊放在提領統計下方，與提領資訊之間保留間距；統計欄位及 console 區域間距不變。
-
 ## 2026-12-17 — Console 改為橫向捲動
 
 - **涉及檔案**：`android/app/src/main/java/tw/avianjay/autocoin/MainActivity.kt`、`android/app/src/test/java/tw/avianjay/autocoin/ConsoleLayoutTest.kt`
@@ -159,3 +142,27 @@
 - **變更說明**：首頁每秒刷新時，只有 console 內容確實改變才重新設定文字；有新內容時保存並在版面更新後還原水平、垂直捲動位置。
 - **原因**：使用者回報瀏覽 console 時會彈回最左／最上；原因是每秒刷新都重設 TextView 內容，即使內容相同也會重置捲動。
 - **驗證**：新增測試確認內容未變時不重新指定文字，避免刷新重置捲動狀態。
+
+## 2026-12-18 22:50:11 — 精簡進出房目的文字
+
+- **涉及檔案**：`android/app/src/main/java/tw/avianjay/autocoin/Bot.kt`、`android/app/src/main/java/tw/avianjay/autocoin/MainActivity.kt`、相關測試
+- **變更說明**：進入直播間訊息的目的標籤移除方括號，離開直播間訊息不再顯示目的；同步調整目的文字上色範圍與訊息測試。
+- **驗證結果**：`ConsoleColorTest`、`BotWheelTest` 與 `:app:assembleDebug` 通過。
+
+## 2026-12-18 23:21:18 — 顯示保留日期內的全部 console 訊息
+
+- **涉及檔案**：`android/app/src/main/java/tw/avianjay/autocoin/AppLog.kt`、`android/app/src/main/java/tw/avianjay/autocoin/MainActivity.kt`、`android/app/src/test/java/tw/avianjay/autocoin/AppLogConsoleTest.kt`
+- **變更說明**：移除 console 最近 150 筆的顯示上限，讓三個 03:00 日界線日期保留範圍內的訊息全部顯示；既有日期保留規則不變。新增超過原上限仍完整顯示的測試。
+- **驗證結果**：新增的 console 全量輸出測試與 Debug APK 建置通過；完整 `AppLogConsoleTest` 執行時，既有的 `truncatedConsoleEntryDoesNotEraseHistoryOrBreakLaterAppends` 測試因損壞資料 fixture 失敗，與本次顯示筆數修改無關。
+
+## 2026-12-18 23:54:51 — 調整轉盤成功訊息
+
+- **涉及檔案**：`android/app/src/main/java/tw/avianjay/autocoin/Bot.kt`、`android/app/src/test/java/tw/avianjay/autocoin/BotWheelTest.kt`
+- **變更說明**：轉盤獎勵成功訊息改以「轉盤成功」開頭，移除打勾符號；獎勵數量、直播主與剩餘次數格式不變。
+- **驗證結果**：`BotWheelTest` 與 `:app:assembleDebug` 通過。
+
+## 2026-12-19 00:34:53 — 集中管理 console 文字顏色
+
+- **涉及檔案**：`android/app/src/main/java/tw/avianjay/autocoin/ConsoleTextColors.kt`、`android/app/src/main/java/tw/avianjay/autocoin/MainActivity.kt`
+- **變更說明**：新增 console 文字顏色設定檔，集中管理成功領取、前景警告及進出房訊息顏色；console 渲染器改由此設定讀取，便於後續調整。
+- **驗證結果**：`ConsoleColorTest` 與 `:app:assembleDebug` 通過。
