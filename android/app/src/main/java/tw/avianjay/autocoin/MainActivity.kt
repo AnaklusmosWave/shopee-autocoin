@@ -62,13 +62,12 @@ internal fun consoleTextWithClaimHighlights(lines: List<String>): SpannableStrin
                 lineStart + entryLeave.range.last + 1,
                 Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
             )
-            val purposeStart = displayLine.indexOf("目的：[")
-            val purposeEnd = if (purposeStart >= 0) displayLine.indexOf("]", purposeStart) else -1
-            if (purposeEnd >= 0) {
+            val purposeStart = displayLine.indexOf("目的：")
+            if (purposeStart >= 0) {
                 text.setSpan(
                     ForegroundColorSpan(Color.rgb(0, 145, 0)),
                     lineStart + purposeStart,
-                    lineStart + purposeEnd + 1,
+                    lineStart + displayLine.length,
                     Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
                 )
             }

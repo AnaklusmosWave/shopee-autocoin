@@ -158,8 +158,8 @@ class BotWheelTest {
         assertTrue(console.any { "掃描摘要：" in it && "1 間直播" in it })
         assertTrue(console.any { "選房依據：蝦幣效率最高" in it && "主播" in it })
         assertTrue(console.any { "進房計數：主播 開始新一輪，從 0 次計算" in it })
-        assertTrue(console.any { "→ 進入直播間 卡片主播" in it && "目的：[直播間蝦幣]" in it })
-        assertTrue(console.any { "← 離開直播間 " in it && "目的：[直播間蝦幣]" in it })
+        assertTrue(console.any { "→ 進入直播間 卡片主播" in it && "目的：直播間蝦幣" in it })
+        assertTrue(console.any { "← 離開直播間 " in it && "目的：" !in it })
     }
 
     @Test

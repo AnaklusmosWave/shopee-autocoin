@@ -503,7 +503,7 @@ class Bot(
             return null to ""
         }
         val badge = cardEntryBadge(card)
-        AppLog.i("→ 進入直播間 ${card.key}（$badge，${card.viewers} 人在看）目的：[${roomPurposeLabel(purpose)}]")
+        AppLog.i("→ 進入直播間 ${card.key}（$badge，${card.viewers} 人在看）目的：${roomPurposeLabel(purpose)}")
         if (enter(card) == null) return null to ""
         return card to purpose
     }
@@ -1121,7 +1121,7 @@ class Bot(
         val claims = keys.maxOfOrNull { store.roomClaims(it) } ?: 0
         AppLog.i(
             "← 離開直播間 ${keys.sorted().joinToString("／").ifEmpty { "?" }}：" +
-                "${REASONS[reason] ?: reason}（這間領了 $claims 次）目的：[${roomPurposeLabel(purpose)}]",
+                "${REASONS[reason] ?: reason}（這間領了 $claims 次）",
         )
         if (reason != "switched") leave()
     }

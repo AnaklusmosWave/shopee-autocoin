@@ -83,19 +83,18 @@ class ConsoleColorTest {
 
     @Test
     fun roomEntryAndExitColorOnlyActionAndPurpose() {
-        val entry = "2026-12-17 00:58:00 I → 進入直播間 主播（抽獎，12 人在看）目的：[轉盤]"
-        val exit = "2026-12-17 00:58:01 I ← 離開直播間 主播：已完成（這間領了 1 次）目的：[直播間蝦幣]"
+        val entry = "2026-12-17 00:58:00 I → 進入直播間 主播（抽獎，12 人在看）目的：轉盤"
+        val exit = "2026-12-17 00:58:01 I ← 離開直播間 主播：已完成（這間領了 1 次）"
         val displayedEntry = entry.replaceFirst(" I ", " ")
         val displayedExit = exit.replaceFirst(" I ", " ")
         val rendered = consoleTextWithClaimHighlights(listOf(entry, exit))
         val greenSpans = rendered.getSpans(0, rendered.length, ForegroundColorSpan::class.java)
             .filter { it.foregroundColor == Color.rgb(0, 145, 0) }
 
-        assertEquals(4, greenSpans.size)
+        assertEquals(3, greenSpans.size)
         assertSpanRange(rendered, greenSpans, displayedEntry, "→ 進入直播間")
-        assertSpanRange(rendered, greenSpans, displayedEntry, "目的：[轉盤]")
+        assertSpanRange(rendered, greenSpans, displayedEntry, "目的：轉盤")
         assertSpanRange(rendered, greenSpans, displayedExit, "← 離開直播間")
-        assertSpanRange(rendered, greenSpans, displayedExit, "目的：[直播間蝦幣]")
     }
 
     private fun assertSpanRange(
