@@ -26,6 +26,7 @@ class BotWheelTest {
         assertEquals(1, store.day.wheelSpins)
         assertEquals(0, store.day.coinClaims)
         assertFalse(store.day.roomDone("主播"))
+        assertTrue(AppLog.recent().any { "轉盤成功 +0.01｜主播｜今天還能轉 9 次" in it })
         assertTrue(statuses.contains("轉盤｜主播"))
         assertTrue(statuses.contains("轉盤｜已完成｜主播"))
         assertTrue(statuses.contains("等待退出直播間"))

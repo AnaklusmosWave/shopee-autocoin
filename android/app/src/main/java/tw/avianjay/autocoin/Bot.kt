@@ -805,7 +805,7 @@ class Bot(
             room.wheelGot = true
             day.wheelSpins++
             day.wheelTotal = round2(day.wheelTotal + amount)
-            AppLog.i("✔ 轉盤 +%.2f｜%s｜今天還能轉 %s 次".format(amount, key, left?.toInt()?.toString() ?: "?"))
+            AppLog.i("轉盤成功 +%.2f｜%s｜今天還能轉 %s 次".format(amount, key, left?.toInt()?.toString() ?: "?"))
         } else if (text.isNotEmpty()) {
             AppLog.i("轉盤：$text")
         }

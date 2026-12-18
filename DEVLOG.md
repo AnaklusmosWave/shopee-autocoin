@@ -2,6 +2,11 @@
 
 本文記錄可從 Git 歷史及已確認需求追溯的 Android 版功能、規則與觀察。未能確認的根因不作推測；尚待確認的現象會標為「待查」。
 
+### 2026-12-18 23:54:51 — 調整轉盤成功訊息
+- **涉及檔案**：`android/app/src/main/java/tw/avianjay/autocoin/Bot.kt`、`android/app/src/test/java/tw/avianjay/autocoin/BotWheelTest.kt`
+- **變更說明**：轉盤獎勵成功訊息改以「轉盤成功」開頭，移除打勾符號；獎勵數量、直播主與剩餘次數格式不變。
+- **驗證結果**：`BotWheelTest` 與 `:app:assembleDebug` 通過。
+
 ### 2026-12-18 23:21:18 — 顯示保留日期內的全部 console 訊息
 - **涉及檔案**：`android/app/src/main/java/tw/avianjay/autocoin/AppLog.kt`、`android/app/src/main/java/tw/avianjay/autocoin/MainActivity.kt`、`android/app/src/test/java/tw/avianjay/autocoin/AppLogConsoleTest.kt`
 - **變更說明**：移除 console 最近 150 筆的顯示上限，讓三個 03:00 日界線日期保留範圍內的訊息全部顯示；既有日期保留規則不變。新增超過原上限仍完整顯示的測試。
