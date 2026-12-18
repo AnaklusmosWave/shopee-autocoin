@@ -2,7 +2,6 @@ package tw.avianjay.autocoin
 
 import android.app.Activity
 import android.content.Intent
-import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
 import android.os.Handler
@@ -38,7 +37,7 @@ internal fun consoleTextWithClaimHighlights(lines: List<String>): SpannableStrin
             val confirmationEnd = displayLine.indexOf("）", confirmationStart)
             if (confirmationStart >= 0 && confirmationEnd >= 0) {
                 text.setSpan(
-                    ForegroundColorSpan(Color.rgb(0, 187, 0)),
+                    ForegroundColorSpan(ConsoleTextColors.claimSuccess),
                     lineStart + displayLine.indexOf("領取結果", messageStart),
                     lineStart + confirmationEnd + 1,
                     Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
@@ -48,7 +47,7 @@ internal fun consoleTextWithClaimHighlights(lines: List<String>): SpannableStrin
         val foregroundStart = displayLine.indexOf("前景是")
         if (foregroundStart >= 0) {
             text.setSpan(
-                ForegroundColorSpan(Color.rgb(255, 128, 0)),
+                ForegroundColorSpan(ConsoleTextColors.foregroundWarning),
                 lineStart + foregroundStart,
                 lineStart + displayLine.length,
                 Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
@@ -57,7 +56,7 @@ internal fun consoleTextWithClaimHighlights(lines: List<String>): SpannableStrin
         val entryLeave = CONSOLE_ENTRY_LEAVE_PREFIX.find(displayLine)
         if (entryLeave != null) {
             text.setSpan(
-                ForegroundColorSpan(Color.rgb(0, 145, 0)),
+                ForegroundColorSpan(ConsoleTextColors.roomNavigation),
                 lineStart + entryLeave.range.first,
                 lineStart + entryLeave.range.last + 1,
                 Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
@@ -65,7 +64,7 @@ internal fun consoleTextWithClaimHighlights(lines: List<String>): SpannableStrin
             val purposeStart = displayLine.indexOf("目的：")
             if (purposeStart >= 0) {
                 text.setSpan(
-                    ForegroundColorSpan(Color.rgb(0, 145, 0)),
+                    ForegroundColorSpan(ConsoleTextColors.roomNavigation),
                     lineStart + purposeStart,
                     lineStart + displayLine.length,
                     Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,

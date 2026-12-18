@@ -2,6 +2,11 @@
 
 本文記錄可從 Git 歷史及已確認需求追溯的 Android 版功能、規則與觀察。未能確認的根因不作推測；尚待確認的現象會標為「待查」。
 
+### 2026-12-19 00:34:53 — 集中管理 console 文字顏色
+- **涉及檔案**：`android/app/src/main/java/tw/avianjay/autocoin/ConsoleTextColors.kt`、`android/app/src/main/java/tw/avianjay/autocoin/MainActivity.kt`
+- **變更說明**：新增 console 文字顏色設定檔，集中管理成功領取、前景警告及進出房訊息顏色；console 渲染器改由此設定讀取，便於後續調整。
+- **驗證結果**：`ConsoleColorTest` 與 `:app:assembleDebug` 通過。
+
 ### 2026-12-18 23:54:51 — 調整轉盤成功訊息
 - **涉及檔案**：`android/app/src/main/java/tw/avianjay/autocoin/Bot.kt`、`android/app/src/test/java/tw/avianjay/autocoin/BotWheelTest.kt`
 - **變更說明**：轉盤獎勵成功訊息改以「轉盤成功」開頭，移除打勾符號；獎勵數量、直播主與剩餘次數格式不變。
