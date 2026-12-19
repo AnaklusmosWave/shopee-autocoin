@@ -9,8 +9,17 @@ internal object ConsoleTextColors {
     // 「前景是」至該行結尾。
     val foregroundWarning = Color.rgb(255, 128, 0)
 
+    // 「直播間沒有『看更多』」與「沒有合適的直播間」。
+    val roomUnavailable = Color.rgb(234, 0, 0)
+
     // 進出直播間箭頭與名稱，以及目的標籤；「進房計數」。
     val roomNavigation = Color.rgb(0, 145, 0)
+
+    // 「掃描摘要」。
+    val scanSummary = Color.rgb(0, 114, 227)
+
+    // 「待提領 XX.XX」及觀看任務進度「XX/90」。
+    val pendingBalance = Color.rgb(0, 236, 0)
 
     // 「轉盤成功」與「今天還能轉 N 次」，以及「轉盤完成」與「冷卻 N 分鐘」。
     val wheelStatus = Color.rgb(2, 200, 116)
@@ -25,7 +34,7 @@ internal object ConsoleTextColors {
     val wheelNoResult = Color.rgb(247, 80, 0)
 
     // 「開始」訊息。
-    val startMessage = Color.rgb(0, 227, 227)
+    val startMessage = Color.rgb(0, 202, 202)
 
     // 「已停止」訊息。
     val stoppedMessage = Color.rgb(206, 0, 0)

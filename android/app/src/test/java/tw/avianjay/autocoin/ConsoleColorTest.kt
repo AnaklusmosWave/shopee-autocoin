@@ -106,16 +106,21 @@ class ConsoleColorTest {
             Triple("2026-12-19 00:00:01 I 轉盤成功 +0.01｜阿明直播｜今天還能轉 9 次", "今天還能轉 9 次", Color.rgb(2, 200, 116)),
             Triple("2026-12-19 00:00:02 I 轉盤完成，冷卻 10 分鐘後再尋找", "轉盤完成", Color.rgb(2, 200, 116)),
             Triple("2026-12-19 00:00:02 I 轉盤完成，冷卻 10 分鐘後再尋找", "冷卻 10 分鐘", Color.rgb(2, 200, 116)),
-            Triple("2026-12-19 00:00:03 I 轉盤限粉絲，關注 阿明直播", "轉盤限粉絲", Color.rgb(255, 211, 6)),
+            Triple("2026-12-19 00:00:03 I 轉盤限粉絲，關注 阿明直播", "轉盤限粉絲", Color.rgb(234, 193, 0)),
             Triple("2026-12-19 00:00:04 I 轉盤今天的次數用完了", "轉盤今天的次數用完了", Color.rgb(247, 80, 0)),
             Triple("2026-12-19 00:00:05 I 轉盤沒有結果（可能還沒開始或已結束）", "轉盤沒有結果", Color.rgb(247, 80, 0)),
-            Triple("2026-12-19 00:00:06 I 開始：2026-12-19 00:00:06", "開始", Color.rgb(0, 227, 227)),
-            Triple("2026-12-19 00:00:07 I 已停止：2026-12-19 00:00:07", "已停止", Color.rgb(174, 0, 0)),
+            Triple("2026-12-19 00:00:06 I 開始：2026-12-19 00:00:06", "開始", Color.rgb(0, 202, 202)),
+            Triple("2026-12-19 00:00:07 I 已停止：2026-12-19 00:00:07", "已停止", Color.rgb(206, 0, 0)),
             Triple("2026-12-19 00:00:08 I 選房依據：轉盤優先，選擇 阿明直播", "選房依據", Color.rgb(0, 114, 227)),
-            Triple("2026-12-19 00:00:08 I 選房依據：轉盤優先，選擇 阿明直播", "轉盤優先", Color.rgb(40, 148, 255)),
-            Triple("2026-12-19 00:00:09 I 選房依據：蝦幣效率最高；選擇 阿明直播", "蝦幣效率最高", Color.rgb(40, 148, 255)),
+            Triple("2026-12-19 00:00:08 I 選房依據：轉盤優先，選擇 阿明直播", "轉盤優先", Color.rgb(70, 163, 255)),
+            Triple("2026-12-19 00:00:09 I 選房依據：蝦幣效率最高；選擇 阿明直播", "蝦幣效率最高", Color.rgb(70, 163, 255)),
             Triple("2026-12-19 00:00:10 I 選房依據：沒有可領蝦幣目標，選擇尚未完成觀看任務的 阿明直播", "選房依據", Color.rgb(0, 114, 227)),
             Triple("2026-12-19 00:00:10 I 選房依據：沒有可領蝦幣目標，選擇尚未完成觀看任務的 阿明直播", "沒有可領蝦幣目標", Color.rgb(247, 80, 0)),
+            Triple("2026-12-19 00:00:11 W 直播間沒有「看更多」", "直播間沒有「看更多」", Color.rgb(234, 0, 0)),
+            Triple("2026-12-19 00:00:12 I 沒有合適的直播間，2 分鐘後再找", "沒有合適的直播間", Color.rgb(234, 0, 0)),
+            Triple("2026-12-19 00:00:13 I 掃描摘要：5 間直播、符合蝦幣門檻 2 間", "掃描摘要", Color.rgb(0, 114, 227)),
+            Triple("2026-12-19 00:00:14 I 待提領 12.34｜觀看任務 27/90 分鐘", "待提領 12.34", Color.rgb(0, 236, 0)),
+            Triple("2026-12-19 00:00:14 I 待提領 12.34｜觀看任務 27/90 分鐘", "27/90", Color.rgb(0, 236, 0)),
         )
         val rendered = consoleTextWithClaimHighlights(linesAndHighlights.map { it.first })
         val spans = rendered.getSpans(0, rendered.length, ForegroundColorSpan::class.java).toList()
@@ -124,7 +129,7 @@ class ConsoleColorTest {
             assertSpanRange(
                 rendered,
                 spans.filter { it.foregroundColor == color },
-                line.replaceFirst(" I ", " "),
+                line.replaceFirst(Regex(" [IWE] "), " "),
                 fragment,
             )
         }
@@ -141,6 +146,7 @@ class ConsoleColorTest {
         val expectedStart = lineStart + valueStart
         val expectedEnd = expectedStart + value.length
         assertTrue(
+            "Missing colored fragment '$value' in '$line'",
             spans.any {
                 rendered.getSpanStart(it) == expectedStart && rendered.getSpanEnd(it) == expectedEnd
             },

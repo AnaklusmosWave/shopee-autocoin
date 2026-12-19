@@ -23,6 +23,8 @@ private val CONSOLE_ENTRY_LEAVE_PREFIX = Regex("""[←→] (進入直播間|離�
 private val CONSOLE_WHEEL_AMOUNT = Regex("""\+\d+\.\d{2}""")
 private val CONSOLE_WHEEL_REMAINING = Regex("""今天還能轉 [^｜]+ 次""")
 private val CONSOLE_WHEEL_COOLDOWN = Regex("""冷卻 \d+ 分鐘""")
+private val CONSOLE_PENDING_AMOUNT = Regex("""待提領 \d+\.\d{2}""")
+private val CONSOLE_WATCH_PROGRESS = Regex("""\d+/90""")
 
 internal fun consoleTextWithClaimHighlights(lines: List<String>): SpannableStringBuilder {
     val text = SpannableStringBuilder()
@@ -90,6 +92,16 @@ internal fun consoleTextWithClaimHighlights(lines: List<String>): SpannableStrin
         colorFirst("轉盤優先", ConsoleTextColors.selectionStrategy)
         colorFirst("蝦幣效率最高", ConsoleTextColors.selectionStrategy)
         colorFirst("沒有可領蝦幣目標", ConsoleTextColors.attentionWarning)
+
+        colorFirst("直播間沒有「看更多」", ConsoleTextColors.roomUnavailable)
+        colorFirst("沒有合適的直播間", ConsoleTextColors.roomUnavailable)
+        colorFirst("掃描摘要", ConsoleTextColors.scanSummary)
+        CONSOLE_PENDING_AMOUNT.find(displayLine)?.let {
+            colorRange(it.range.first, it.range.last + 1, ConsoleTextColors.pendingBalance)
+        }
+        CONSOLE_WATCH_PROGRESS.find(displayLine)?.let {
+            colorRange(it.range.first, it.range.last + 1, ConsoleTextColors.pendingBalance)
+        }
 
         val entryLeave = CONSOLE_ENTRY_LEAVE_PREFIX.find(displayLine)
         if (entryLeave != null) {

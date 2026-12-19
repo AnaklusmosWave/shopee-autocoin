@@ -2,6 +2,11 @@
 
 本文記錄可從 Git 歷史及已確認需求追溯的 Android 版功能、規則與觀察。未能確認的根因不作推測；尚待確認的現象會標為「待查」。
 
+### 2026-12-19 10:12:39 — 擴充 console 狀態與餘額上色
+- **涉及檔案**：`android/app/src/main/java/tw/avianjay/autocoin/ConsoleTextColors.kt`、`android/app/src/main/java/tw/avianjay/autocoin/MainActivity.kt`、`android/app/src/test/java/tw/avianjay/autocoin/ConsoleColorTest.kt`
+- **變更說明**：直播間沒有「看更多」及沒有合適直播間訊息改為紅色；掃描摘要標藍；待提領金額及變動位數的觀看任務 `N/90` 進度標綠。新增相應訊息範圍與色值測試，保留既有開始訊息顏色設定。
+- **驗證結果**：`ConsoleColorTest` 與 `:app:assembleDebug` 通過。
+
 ### 2026-12-19 00:50:36 — 擴充 console 訊息上色
 - **涉及檔案**：`android/app/src/main/java/tw/avianjay/autocoin/ConsoleTextColors.kt`、`android/app/src/main/java/tw/avianjay/autocoin/MainActivity.kt`、`android/app/src/test/java/tw/avianjay/autocoin/ConsoleColorTest.kt`
 - **變更說明**：集中補充 console 顏色常數及其對應訊息註解，並為進房計數、轉盤各狀態、開始／停止及選房依據相關指定片段套用個別顏色；保留既有成功領取、前景提示與進出房上色。
