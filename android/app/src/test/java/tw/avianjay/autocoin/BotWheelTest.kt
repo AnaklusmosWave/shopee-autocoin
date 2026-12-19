@@ -157,7 +157,13 @@ class BotWheelTest {
         assertTrue(statuses.contains("直播間｜本輪 3 次 共 4 次｜主播"))
         val console = AppLog.recent()
         assertTrue(console.any { "掃描摘要：" in it && "1 間直播" in it })
-        assertTrue(console.any { "選房依據：蝦幣效率最高" in it && "主播" in it })
+        val selectionMessage = console.firstOrNull { "選房依據：蝦幣效率最高" in it }
+        assertTrue(
+            "Unexpected selection message: $selectionMessage",
+            selectionMessage?.contains(
+                "選房依據：蝦幣效率最高；候選前 1 間：\n${" ".repeat(25)}卡片主播(",
+            ) == true && selectionMessage.contains("\n${" ".repeat(22)}選擇 卡片主播（"),
+        )
         assertTrue(console.any { "進房計數：主播 開始新一輪，從 0 次計算" in it })
         assertTrue(console.any { "→ 進入直播間 卡片主播" in it && "目的：直播間蝦幣" in it })
         assertTrue(console.any { "← 離開直播間 " in it && "目的：" !in it })
