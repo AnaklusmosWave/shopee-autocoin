@@ -422,7 +422,7 @@ class Bot(
                         )
                     }
                     .sortedByDescending { candidate -> candidate.second }
-                val candidateIndent = " ".repeat(28)
+                val candidateIndent = " ".repeat(25)
                 val candidates = ranked.take(3).joinToString("；\n$candidateIndent") { (candidate, efficiency) ->
                     "${candidate.key}(${cardMaxLabel(candidate)}，共領 ${store.roomTotalClaims(candidate.key)} 次，效率 ${"%.4f".format(efficiency)}/分)"
                 }
@@ -435,7 +435,7 @@ class Bot(
                 AppLog.i(
                     "選房依據：蝦幣效率最高；候選前 ${minOf(3, ranked.size)} 間：\n" +
                         "$candidateIndent$candidates。\n" +
-                        "${" ".repeat(23)}選擇 ${it.key}（${cardMaxLabel(it)}，共領 ${store.roomTotalClaims(it.key)} 次，預估 %.4f 蝦幣/分）".format(rate),
+                        "${" ".repeat(22)}選擇 ${it.key}（${cardMaxLabel(it)}，共領 ${store.roomTotalClaims(it.key)} 次，預估 %.4f 蝦幣/分）".format(rate),
                 )
                 status("找直播間中｜尋找直播間蝦幣")
                 return it to "coins"
