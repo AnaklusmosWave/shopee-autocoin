@@ -34,7 +34,7 @@ internal object ConsoleTextColors {
     val wheelNoResult = Color.parseColor("#F75000") // rgb(247, 80, 0)
 
     // 「開始」訊息。
-    val startMessage = Color.parseColor("#009393") // rgb(0, 147, 147)
+    val startMessage = Color.parseColor("#00aeae") // rgb(0, 174, 174)
 
     // 「已停止」訊息。
     val stoppedMessage = Color.parseColor("#CE0000") // rgb(206, 0, 0)
