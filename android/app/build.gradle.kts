@@ -42,9 +42,9 @@ android {
 
     // CI 用 secrets 簽 release；本機沒設環境變數就只做 debug，不受影響
     val ksPath = System.getenv("KEYSTORE_PATH")
-    val ksAlias = System.getenv("KEYSTORE_ALIAS")
-    val ksPass = System.getenv("KEYSTORE_PASSWORD")
-    val hasKeystore = !ksPath.isNullOrBlank() && !ksAlias.isNullOrBlank() && !ksPass.isNullOrBlank()
+    val ksStorePass = System.getenv("STORE_PASSWORD")
+    val ksKeyPass = System.getenv("KEY_PASSWORD")
+    val hasKeystore = !ksPath.isNullOrBlank() && !ksStorePass.isNullOrBlank() && !ksKeyPass.isNullOrBlank()
 
     defaultConfig {
         applicationId = "tw.avianjay.autocoin"
@@ -57,12 +57,16 @@ android {
     }
 
     signingConfigs {
+        getByName("debug") {
+            val projectKey = rootProject.file("debug.keystore")
+            if (projectKey.isFile) storeFile = projectKey
+        }
         if (hasKeystore) {
             create("release") {
                 storeFile = file(ksPath!!)
-                storePassword = ksPass
-                keyAlias = ksAlias
-                keyPassword = ksPass
+                storePassword = ksStorePass
+                keyAlias = "upload"
+                keyPassword = ksKeyPass
             }
         }
     }
