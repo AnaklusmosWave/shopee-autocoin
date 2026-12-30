@@ -1,12 +1,12 @@
 package tw.avianjay.autocoin
 
 import android.accessibilityservice.AccessibilityService
+import android.content.ComponentName
 import android.content.Intent
-import android.content.pm.ActivityInfo
-import android.content.pm.ApplicationInfo
-import android.content.pm.ResolveInfo
+import android.content.IntentFilter
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.view.View
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
@@ -31,6 +31,7 @@ import org.robolectric.annotation.Implements
 import org.robolectric.annotation.LooperMode
 import org.robolectric.shadow.api.Shadow
 import org.robolectric.shadows.ShadowAccessibilityService
+import org.robolectric.shadows.ShadowSystemClock
 import org.robolectric.util.ReflectionHelpers
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -45,16 +46,12 @@ class CoinServiceStopTest {
     fun setUp() {
         service = Robolectric.buildService(CoinService::class.java).create().get()
         Settings(service).badgeVisible = true
-        shadowOf(service.getSystemService(PowerManager::class.java)).setIsInteractive(true)
-
-        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(SHOPEE)
-        val activity = ActivityInfo().apply {
-            packageName = SHOPEE
-            name = "$SHOPEE.MainActivity"
-            applicationInfo = ApplicationInfo().apply { packageName = SHOPEE }
-        }
-        shadowOf(service.packageManager).addResolveInfoForIntent(launcher, ResolveInfo().apply {
-            activityInfo = activity
+        shadowOf(service.getSystemService(PowerManager::class.java)).turnScreenOn(true)
+        val launcher = ComponentName(SHOPEE, "$SHOPEE.MainActivity")
+        val packages = shadowOf(service.packageManager)
+        packages.addActivityIfNotPresent(launcher)
+        packages.addIntentFilterForActivity(launcher, IntentFilter(Intent.ACTION_MAIN).apply {
+            addCategory(Intent.CATEGORY_LAUNCHER)
         })
         assertNotNull(service.packageManager.getLaunchIntentForPackage(SHOPEE))
     }
@@ -170,12 +167,7 @@ class CoinServiceStopTest {
         assertEquals("即將開始(3s)", service.statusText)
         assertNull(worker())
 
-        shadowOf(Looper.getMainLooper()).idleFor(2, TimeUnit.SECONDS)
-        assertTrue(service.countingDown)
-        assertNull(worker())
-
-        shadowOf(Looper.getMainLooper()).idleFor(2, TimeUnit.SECONDS)
-        val thread = waitForQueuedLaunch()
+        val thread = finishCountdownBeforeLaunch()
         service.stopBot()
         thread.join(5000)
         shadowOf(Looper.getMainLooper()).idle()
@@ -233,17 +225,34 @@ class CoinServiceStopTest {
     @Test
     fun countdownStartsBotAfterThreeSeconds() {
         service.startBotWithCountdown()
-        shadowOf(Looper.getMainLooper()).idleFor(2, TimeUnit.SECONDS)
-        assertNull(worker())
-
-        shadowOf(Looper.getMainLooper()).idleFor(1, TimeUnit.SECONDS)
-        val thread = waitForQueuedLaunch()
+        val thread = finishCountdownBeforeLaunch()
         service.stopBot()
         thread.join(5000)
         shadowOf(Looper.getMainLooper()).idle()
 
         assertFalse(thread.isAlive)
         assertEquals("已停止", service.statusText)
+        assertNull(shadowOf(service as AccessibilityService).nextStartedActivity)
+    }
+
+    @Test
+    fun delayedCountdownCallbackDoesNotPostponeTheRemainingTicks() {
+        val main = shadowOf(Looper.getMainLooper())
+        val start = SystemClock.uptimeMillis()
+        service.startBotWithCountdown()
+        // 模擬主執行緒忙碌，第一個回呼晚 450 ms 才處理。
+        ShadowSystemClock.advanceBy(1450, TimeUnit.MILLISECONDS)
+        main.idle()
+        assertEquals(2, service.startCountdownSeconds)
+        assertEquals(2000L, main.nextScheduledTaskTime.toMillis() - start)
+        main.idleFor(1549, TimeUnit.MILLISECONDS)
+        assertEquals(1, service.startCountdownSeconds)
+        assertNull(worker())
+        assertEquals(3000L, main.nextScheduledTaskTime.toMillis() - start)
+        service.stopBot()
+        main.idleFor(1, TimeUnit.SECONDS)
+        assertNull(worker())
+        assertNull(shadowOf(service as AccessibilityService).nextStartedActivity)
     }
 
     @Test
@@ -306,6 +315,39 @@ class CoinServiceStopTest {
         shadowOf(Looper.getMainLooper()).idle()
 
         assertTrue(shadowOf(service as AccessibilityService).gesturesDispatched.isEmpty())
+        assertEquals("已停止", service.statusText)
+    }
+
+    @Test
+    fun rejectedGestureStopsBeforeAnyFollowupAction() {
+        setForeground(SHOPEE, "tab_bar_button_video_and_live")
+        val shadow = shadowOf(service as AccessibilityService)
+        shadow.setCanDispatchGestures(false)
+        service.startBot()
+        val thread = waitForQueuedAction("tap")
+        shadowOf(Looper.getMainLooper()).idle()
+        thread.join(5000)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertFalse(thread.isAlive)
+        assertTrue(shadow.gesturesDispatched.isEmpty())
+        assertTrue(shadow.globalActionsPerformed.isEmpty())
+        assertTrue(AppLog.recent().any { "手勢未完成" in it })
+    }
+
+    @Test
+    fun cancelledGestureDoesNotTriggerASecondTap() {
+        setForeground(SHOPEE, "tab_bar_button_video_and_live")
+        val shadow = shadowOf(service as AccessibilityService)
+        service.startBot()
+        val thread = waitForQueuedAction("tap")
+        shadowOf(Looper.getMainLooper()).idle()
+        val sent = shadow.gesturesDispatched.single()
+        sent.callback().onCancelled(sent.description())
+        thread.join(5000)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertFalse(thread.isAlive)
+        assertEquals(1, shadow.gesturesDispatched.size)
+        assertTrue(shadow.globalActionsPerformed.isEmpty())
         assertEquals("已停止", service.statusText)
     }
 
@@ -385,6 +427,21 @@ class CoinServiceStopTest {
     }
 
     private fun worker(): Thread? = ReflectionHelpers.getField(service, "worker")
+
+    /** idleFor 跨過倒數終點會連 worker 剛送出的啟動要求也執行，取決於執行緒先後。
+     * 先確認 2999 ms 時尚未啟動，再只執行倒數的最後一個回呼，讓啟動要求留在佇列。 */
+    private fun finishCountdownBeforeLaunch(): Thread {
+        val main = shadowOf(Looper.getMainLooper())
+        val start = SystemClock.uptimeMillis()
+        main.idleFor(2999, TimeUnit.MILLISECONDS)
+        assertTrue(service.countingDown)
+        assertEquals(1, service.startCountdownSeconds)
+        assertNull(worker())
+        assertEquals(3000L, main.nextScheduledTaskTime.toMillis() - start)
+        main.runOneTask()
+        assertFalse(service.countingDown)
+        return waitForQueuedLaunch()
+    }
 
     private fun waitForQueuedLaunch() = waitForQueuedAction("launchShopee")
 
